@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Quiz Challenge</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+    <div class="page-container">
+        <div class="quiz-card">
+
+            <div class="quiz-heading">
+                <div class="football-icon">⚽</div>
+                <h1>Football Quiz Challenge</h1>
+                <p>Test your football knowledge!</p>
+            </div>
+
+            {% if finished %}
+
+                <div class="result-section">
+                    <div class="result-icon">
+                        {% if passed %}
+                            🏆
+                        {% else %}
+                            ⚽
+                        {% endif %}
+                    </div>
+
+                    <h2>Quiz Completed!</h2>
+
+                    <p class="result-message">
+                        {% if passed %}
+                            Congratulations! You passed the challenge.
+                        {% else %}
+                            Good effort! Keep learning and try again.
+                        {% endif %}
+                    </p>
+
+                    <div class="score-circle">
+                        <span>{{ percentage }}%</span>
+                        <small>Your Score</small>
+                    </div>
+
+                    <h3>{{ score }} / {{ total }} Correct Answers</h3>
+
+                    {% if passed %}
+                        <p class="result-status passed">You Passed!</p>
+                    {% else %}
+                        <p class="result-status failed">You Failed. Try Again!</p>
+                    {% endif %}
+
+                    <form action="{{ url_for('restart') }}" method="POST">
+                        <button type="submit" class="restart-btn">
+                            Play Again
+                        </button>
+                    </form>
+                </div>
+
+            {% else %}
+
+                <div class="quiz-progress">
+                    <div class="progress-info">
+                        <span>Question {{ current_index + 1 }}</span>
+                        <span>{{ current_index + 1 }} of {{ total }}</span>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div
+                            class="progress-fill"
+                            style="--progress: {{ ((current_index + 1) / total * 100)|round }}%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="question-section">
+                    <h2>{{ question }}</h2>
+                </div>
+
+                {% if not answered %}
+
+                    <form action="{{ url_for('answer') }}" method="POST">
+
+                        <div class="options-container">
+
+                            {% for option in options %}
+                                <label class="option">
+                                    <input
+                                        type="radio"
+                                        name="answer"
+                                        value="{{ option[0] }}"
+                                        required
+                                    >
+                                    <span>{{ option }}</span>
+                                </label>
+                            {% endfor %}
+
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            Submit Answer
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="feedback {% if is_correct %}correct{% else %}incorrect{% endif %}">
+                        {{ feedback }}
+                    </div>
+
+                    <form action="{{ url_for('next_question') }}" method="POST">
+                        <button type="submit" class="next-btn">
+                            {% if current_index + 1 == total %}
+                                View Results
+                            {% else %}
+                                Next Question
+                            {% endif %}
+                        </button>
+                    </form>
+
+                {% endif %}
+
+            {% endif %}
+
+            <div class="quiz-footer">
+                <p>Football Quiz Challenge &copy; 2026</p>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
